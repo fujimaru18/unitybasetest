@@ -2,15 +2,13 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 15f;
+    [SerializeField] private float moveSpeed = 20f;
     [SerializeField] private float rotateSpeed = 10f;
     [SerializeField] private float jumpForce = 20f;
     [SerializeField] private float gravity = 30f;
 
     private bool isRunning;
     private bool isJumping;
-    private bool isInteracting;
-    private bool isDead;
     private float velocityY;
     private Vector3 horizontalVelocity;
     private CharacterController controller;
@@ -33,6 +31,7 @@ public class Player : MonoBehaviour
         if (Input.GetKey(KeyCode.S)) inputVector.y = -1;
         if (Input.GetKey(KeyCode.A)) inputVector.x = -1;
         if (Input.GetKey(KeyCode.D)) inputVector.x = 1;
+        if (Time.time < lockUntil) inputVector = Vector2.zero;
         inputVector = inputVector.normalized;
 
         // Hướng đi tính theo camera
@@ -56,7 +55,7 @@ public class Player : MonoBehaviour
         if (controller.isGrounded && velocityY < 0f)
         {
             isJumping = false;
-            velocityY = -2f; // ép nhẹ xuống đất
+            velocityY = -2f; 
         }
 
         if (controller.isGrounded && Input.GetKeyDown(KeyCode.Space))
@@ -70,15 +69,16 @@ public class Player : MonoBehaviour
         Vector3 velocity = horizontalVelocity + Vector3.up * velocityY;
         CollisionFlags flags = controller.Move(velocity * Time.deltaTime);
 
-        // Đụng trần thì rơi xuống luôn
+        
         if ((flags & CollisionFlags.Above) != 0 && velocityY > 0f) velocityY = 0f;
     }
 
+    private float lockUntil;
+    public void Lock(float seconds) { lockUntil = Time.time + seconds; }
+
     public bool IsRunning() { return isRunning; }
     public bool IsJumping() { return isJumping; }
-    public bool IsInteracting() { return isInteracting; }
-    public bool IsDead() { return isDead; }
 
-    // 0 = vừa bật lên, 0.5 = đỉnh, 1 = chạm đất
     public float JumpProgress() { return Mathf.Clamp01((jumpForce - velocityY) / (2f * jumpForce)); }
+
 }

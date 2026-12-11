@@ -9,7 +9,6 @@ public class FreeLookHold : MonoBehaviour
     {
         freeLook = GetComponent<CinemachineFreeLook>();
 
-        // Bỏ tên trục để Cinemachine không tự đọc chuột
         freeLook.m_XAxis.m_InputAxisName = "";
         freeLook.m_YAxis.m_InputAxisName = "";
     }
